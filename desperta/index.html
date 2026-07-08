@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DESPERTA | ML-TECNOLOGIA</title>
+<meta name="description" content="Aplicativo de desenvolvimento pessoal e auditoria do círculo social">
+<meta name="theme-color" content="#6a11cb">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+
+<!-- ============ LOGIN SCREEN ============ -->
+<div id="loginScreen" class="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="logo-icon">⚡</div>
+      <h1>DESPERTA</h1>
+      <p>Desperta a tua melhor versão</p>
+    </div>
+
+    <div class="login-tabs">
+      <button class="login-tab active" onclick="switchLoginTab('login')">Entrar</button>
+      <button class="login-tab" onclick="switchLoginTab('register')">Criar Conta</button>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <form id="loginForm" class="login-form active" onsubmit="handleLogin(event)">
+      <div class="form-group">
+        <label>📧 Email ou Nome de Utilizador</label>
+        <input type="text" id="loginUser" placeholder="exemplo@email.com" required>
+      </div>
+      <div class="form-group">
+        <label>🔒 Senha</label>
+        <input type="password" id="loginPass" placeholder="••••••••" required>
+      </div>
+      <button type="submit" class="btn btn-full">🚀 Entrar</button>
+      <p class="login-hint">💡 Primeira vez? Cria uma conta acima.</p>
+    </form>
+
+    <!-- REGISTER FORM -->
+    <form id="registerForm" class="login-form" onsubmit="handleRegister(event)">
+      <div class="form-group">
+        <label>👤 Nome Completo</label>
+        <input type="text" id="regName" placeholder="O teu nome" required>
+      </div>
+      <div class="form-group">
+        <label>📧 Email</label>
+        <input type="email" id="regEmail" placeholder="exemplo@email.com" required>
+      </div>
+      <div class="form-group">
+        <label>🔒 Senha (mínimo 6 caracteres)</label>
+        <input type="password" id="regPass" placeholder="••••••••" minlength="6" required>
+      </div>
+      <button type="submit" class="btn btn-full btn-success">✨ Criar Conta</button>
+    </form>
+
+    <div class="login-footer">
+      <p>ML-TECNOLOGIA © 2026</p>
+      <p class="small">Desenvolvido por <strong>Técnico Médio Manuel Luciano</strong></p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ APP SCREEN ============ -->
+<div id="appScreen" class="app-screen" style="display:none;">
+
+  <header>
+    <div class="logo">
+      <div class="logo-icon">⚡</div>
+      <span>DESPERTA</span>
+    </div>
+    <nav>
+      <button class="nav-btn active" data-section="dashboard">🏠 Início</button>
+      <button class="nav-btn" data-section="circulo">👥 Círculo</button>
+      <button class="nav-btn" data-section="tempo">⏰ Tempo</button>
+      <button class="nav-btn" data-section="biblioteca">📚 Mente</button>
+      <button class="nav-btn" data-section="diario">📔 Diário</button>
+      <button class="nav-btn" data-section="foco">🎯 Foco</button>
+      <button class="nav-btn" data-section="ia">🤖 IA</button>
+      <button class="nav-btn" data-section="definicoes">⚙️</button>
+    </nav>
+    <div class="header-controls">
+      <button class="icon-btn" onclick="toggleTheme()" title="Alternar tema" id="themeBtn">🌙</button>
+      <button class="icon-btn" onclick="exportPDF()" title="Exportar PDF">📤</button>
+      <div class="user-info">
+        <div class="user-avatar" id="userAvatar">U</div>
+        <span id="userName">Utilizador</span>
+      </div>
+      <button class="icon-btn" onclick="logout()" title="Sair">🚪</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- DASHBOARD -->
+    <section id="dashboard" class="section active">
+      <h1 class="section-title">Bem-vindo, <span id="welcomeName">Utilizador</span> 🚀</h1>
+      <p class="section-subtitle">Você é a média das pessoas com quem convive. Escolha bem o seu círculo.</p>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">👥</div>
+          <div class="stat-value" id="stat-circle">0</div>
+          <div class="stat-label">Pessoas no Círculo</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">⏱️</div>
+          <div class="stat-value" id="stat-time">0h</div>
+          <div class="stat-label">Tempo Produtivo Hoje</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🎯</div>
+          <div class="stat-value" id="stat-focus">0</div>
+          <div class="stat-label">Sessões de Foco</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">📔</div>
+          <div class="stat-value" id="stat-diary">0</div>
+          <div class="stat-label">Entradas no Diário</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">💡 Conselho do Dia</h2>
+        <div class="alert alert-info">
+          <strong>Pare de seguir pessoas que só falam de futilidade.</strong><br>
+          Pessoas sem média de crescimento vão transformar-te noutro idiota. Analisa o teu círculo. Protege a tua mente. Investe no teu futuro.
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">📶 Estado da Aplicação</h2>
+        <div id="connectionStatus" class="alert alert-success">
+          ✅ <strong>Online</strong> — Todos os dados sincronizados
+        </div>
+      </div>
+    </section>
+
+    <!-- CÍRCULO SOCIAL -->
+    <section id="circulo" class="section">
+      <h1 class="section-title">Auditoria do Círculo Social</h1>
+      <p class="section-subtitle">Quem te rodeia está a elevar-te ou a puxar-te para baixo?</p>
+
+      <div class="card">
+        <h2 class="card-title">➕ Adicionar Pessoa</h2>
+        <div class="form-group">
+          <label>Nome da pessoa</label>
+          <input type="text" id="personName" placeholder="Ex: João, Maria...">
+        </div>
+        <div class="form-group">
+          <label>Fala sobre ideias e crescimento?</label>
+          <select id="personGrowth">
+            <option value="green">✅ Sim, sempre</option>
+            <option value="yellow">⚠️ Às vezes</option>
+            <option value="red">❌ Não, só futilidade</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Como te sentes depois de estar com ela?</label>
+          <select id="personFeeling">
+            <option value="green">Motivado e inspirado</option>
+            <option value="yellow">Neutro</option>
+            <option value="red">Drenado e cansado</option>
+          </select>
+        </div>
+        <button class="btn" onclick="addPerson()">Adicionar ao Círculo</button>
+      </div>
+
+      <div class="circle-map">
+        <div class="circle-group green">
+          <h3>🌱 Mentores (Elevam-te)</h3>
+          <div id="list-green"></div>
+        </div>
+        <div class="circle-group yellow">
+          <h3>⚖️ Neutros</h3>
+          <div id="list-yellow"></div>
+        </div>
+        <div class="circle-group red">
+          <h3>⚠️ Drenadores (Cuidado!)</h3>
+          <div id="list-red"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TEMPO -->
+    <section id="tempo" class="section">
+      <h1 class="section-title">Rastreador de Tempo Consciente</h1>
+      <p class="section-subtitle">Onde estás a gastar as tuas horas?</p>
+
+      <div class="card">
+        <h2 class="card-title">⏰ Registar Atividade</h2>
+        <div class="form-group">
+          <label>Atividade</label>
+          <select id="activityType">
+            <option value="crescimento">📚 Crescimento</option>
+            <option value="saude">💪 Saúde</option>
+            <option value="relacoes">❤️ Relações</option>
+            <option value="trabalho">💼 Trabalho</option>
+            <option value="perda">📱 Perda de tempo</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Tempo (minutos)</label>
+          <input type="number" id="activityTime" min="1" placeholder="Ex: 60">
+        </div>
+        <button class="btn" onclick="addActivity()">Registar</button>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">📊 Resumo de Hoje</h2>
+        <div id="timeSummary"></div>
+      </div>
+    </section>
+
+    <!-- BIBLIOTECA -->
+    <section id="biblioteca" class="section">
+      <h1 class="section-title">Biblioteca da Mentalidade</h1>
+      <p class="section-subtitle">Alimenta a tua mente todos os dias</p>
+
+      <div class="quote-card">
+        <p class="quote-text" id="quoteText">A carregar...</p>
+        <p class="quote-author" id="quoteAuthor"></p>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">🧠 Conceito do Dia</h2>
+        <div id="conceptContent"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">🎯 Desafio de Hoje</h2>
+        <div class="alert alert-success" id="challengeContent"></div>
+      </div>
+
+      <button class="btn" onclick="loadNewContent()">🔄 Novo Conteúdo</button>
+    </section>
+
+    <!-- DIÁRIO -->
+    <section id="diario" class="section">
+      <h1 class="section-title">Diário de Reflexão</h1>
+      <p class="section-subtitle">Quem não reflete, repete os mesmos erros</p>
+
+      <div class="card">
+        <h2 class="card-title">✍️ Nova Entrada</h2>
+        <div class="form-group">
+          <label>O que aprendi hoje?</label>
+          <textarea id="diaryLearned" placeholder="Escreve aqui..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Em que momento agi sem consciência?</label>
+          <textarea id="diaryMistake" placeholder="Sê honesto..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>O que vou fazer diferente amanhã?</label>
+          <textarea id="diaryTomorrow" placeholder="Compromete-te..."></textarea>
+        </div>
+        <button class="btn" onclick="addDiaryEntry()">💾 Guardar</button>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">📜 Histórico</h2>
+        <div id="diaryHistory"></div>
+      </div>
+    </section>
+
+    <!-- FOCO -->
+    <section id="foco" class="section">
+      <h1 class="section-title">Modo Foco Profundo</h1>
+      <p class="section-subtitle">Trabalha sem distrações</p>
+
+      <div class="card focus-mode">
+        <div class="time-options">
+          <button class="time-option" data-time="25">25 min</button>
+          <button class="time-option active" data-time="50">50 min</button>
+          <button class="time-option" data-time="90">90 min</button>
+        </div>
+        <div class="timer" id="timer">50:00</div>
+        <div class="focus-buttons">
+          <button class="btn btn-success" id="startBtn" onclick="startTimer()">▶️ Iniciar</button>
+          <button class="btn btn-danger" id="pauseBtn" onclick="pauseTimer()" style="display:none;">⏸️ Pausar</button>
+          <button class="btn" onclick="resetTimer()">🔄 Reiniciar</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- IA CONSELHOS -->
+    <section id="ia" class="section">
+      <h1 class="section-title">🤖 IA — Conselheiro Pessoal</h1>
+      <p class="section-subtitle">Conselhos personalizados baseados nos teus dados</p>
+
+      <div class="card">
+        <h2 class="card-title">💬 Pergunta à IA</h2>
+        <div class="form-group">
+          <label>Sobre o que queres conselho?</label>
+          <select id="aiTopic">
+            <option value="foco">🎯 Foco e Produtividade</option>
+            <option value="sonhos">✨ Sonhos e Metas</option>
+            <option value="derrotas">💔 Derrotas e Perdas</option>
+            <option value="conquistas">🏆 Conquistas e Vitórias</option>
+            <option value="valor">💎 Valor Pessoal</option>
+            <option value="criatividade">🎨 Criatividade</option>
+            <option value="vidas">🌱 Dicas de Vida</option>
+          </select>
+        </div>
+        <button class="btn" onclick="getAIAdvice()">🧠 Gerar Conselho</button>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">📜 Conselhos Gerados</h2>
+        <div id="aiAdviceHistory"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">📊 Análise Personalizada</h2>
+        <div id="aiPersonalAnalysis"></div>
+      </div>
+    </section>
+
+    <!-- DEFINIÇÕES -->
+    <section id="definicoes" class="section">
+      <h1 class="section-title">⚙️ Definições</h1>
+      <p class="section-subtitle">Personaliza a tua experiência</p>
+
+      <div class="card">
+        <h2 class="card-title">🎨 Aparência</h2>
+        <button class="btn" onclick="toggleTheme()">🌓 Alternar Tema Claro/Escuro</button>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">📤 Exportar Dados</h2>
+        <p style="color: var(--text-secondary); margin-bottom: 1rem;">Guarda todo o teu progresso em PDF</p>
+        <button class="btn" onclick="exportPDF()">📄 Exportar Tudo em PDF</button>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">📱 Instalar App (PWA)</h2>
+        <p style="color: var(--text-secondary); margin-bottom: 1rem;">Instala o DESPERTA no teu telemóvel como uma app nativa</p>
+        <button class="btn" id="installBtn" onclick="installPWA()" style="display:none;">📲 Instalar DESPERTA</button>
+        <p class="small" style="color: var(--text-secondary); margin-top: 1rem;">
+          💡 No Chrome/Edge: Menu → "Instalar aplicação" ou "Adicionar ao ecrã inicial"
+        </p>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">📞 Contactar o Desenvolvedor</h2>
+        <p style="color: var(--text-secondary); margin-bottom: 1rem;">Tens uma sugestão, problema ou queres uma versão personalizada?</p>
+        <div class="form-group">
+          <label>Assunto</label>
+          <input type="text" id="contactSubject" placeholder="Ex: Sugestão, Problema, Parceria...">
+        </div>
+        <div class="form-group">
+          <label>Mensagem</label>
+          <textarea id="contactMessage" placeholder="Escreve a tua mensagem..."></textarea>
+        </div>
+        <button class="btn" onclick="sendContact()">📨 Enviar Mensagem</button>
+        <div class="alert alert-info" style="margin-top: 1rem;">
+          <strong>📧 Contacto direto:</strong><br>
+          Email: <strong>manuel.luciano@ml-tecnologia.com</strong><br>
+          Empresa: <strong>ML-TECNOLOGIA</strong><br>
+          Desenvolvedor: <strong>Técnico Médio Manuel Luciano</strong>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">⚠️ Zona de Perigo</h2>
+        <button class="btn btn-danger" onclick="clearAllData()">🗑️ Apagar Todos os Meus Dados</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-brand">⚡ ML-TECNOLOGIA</div>
+    <div class="footer-dev">
+      Desenvolvido por <strong>Técnico Médio Manuel Luciano</strong>
+    </div>
+    <div class="footer-dev small">
+      © 2026 — Todos os direitos reservados | Versão 2.0
+    </div>
+  </footer>
+</div>
+
+<!-- NOTIFICAÇÃO TOAST -->
+<div id="toast" class="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
